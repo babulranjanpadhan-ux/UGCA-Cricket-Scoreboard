@@ -1,64 +1,53 @@
 name: UGCA Cricket Scorer APK Build
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
+workflow_dispatch:
+push:
+branches:
+- main
+- master
 
 permissions:
-  contents: read
+contents: read
 
 jobs:
-  build:
-    name: Build UGCA Android APK
-    runs-on: ubuntu-latest
+build:
+name: Build Android APK
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+steps:
+  - name: Checkout Repository
+    uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+  - name: Setup Flutter
+    uses: subosito/flutter-action@v2
+    with:
+      flutter-version: '3.24.0'
+      channel: stable
+      cache: true
 
-      - name: Find Flutter Project
-        shell: bash
-        run: |
-          if [ -f "pubspec.yaml" ]; then
-            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
-          elif [ -f "ugca_cricket_scorer/pubspec.yaml" ]; then
-            echo "PROJECT_DIR=ugca_cricket_scorer" >> "$GITHUB_ENV"
-          else
-            echo "ERROR: Flutter project not found"
-            exit 1
-          fi
+  - name: Generate Android Project
+    run: flutter create . --project-name ugca_cricket_scorer --platforms android
 
-      - name: Generate Android Platform
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: flutter create . --platforms android
+  - name: Install Dependencies
+    run: flutter pub get
 
-      - name: Install Dependencies
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: flutter pub get
+  - name: Analyze Flutter Code
+    run: flutter analyze
 
-      - name: Check Flutter Build
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: flutter build apk --release
+  - name: Build Release APK
+    run: flutter build apk --release
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: UGCA-Cricket-Scorer-APK
-          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: UGCA-Cricket-Scorer-APK
+      path: build/app/outputs/flutter-apk/app-release.apk
+      if-no-files-found: error
+      retention-days: 30
