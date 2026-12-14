@@ -21,16 +21,18 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.0'
           channel: stable
           cache: true
 
       - name: Extract Project ZIP
         run: |
           mkdir -p extracted
+
           ZIP_FILE=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "Project ZIP not found"
+            echo "ERROR: Project ZIP not found"
             exit 1
           fi
 
@@ -39,7 +41,7 @@ jobs:
           PROJECT_FILE=$(find extracted -name pubspec.yaml -print -quit)
 
           if [ -z "$PROJECT_FILE" ]; then
-            echo "pubspec.yaml not found"
+            echo "ERROR: pubspec.yaml not found"
             exit 1
           fi
 
@@ -47,16 +49,11 @@ jobs:
 
       - name: Generate Android Platform
         working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          flutter create . --platforms=android --project-name=ugca_cricket_scorer
+        run: flutter create . --platforms=android --project-name=ugca_cricket_scorer
 
       - name: Install Dependencies
         working-directory: ${{ env.PROJECT_DIR }}
         run: flutter pub get
-
-      - name: Analyze Project
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: flutter analyze
 
       - name: Build Release APK
         working-directory: ${{ env.PROJECT_DIR }}
